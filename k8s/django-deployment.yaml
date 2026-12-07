@@ -1,0 +1,91 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: techstore-django
+  labels:
+    app: techstore-django
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0     
+  selector:
+    matchLabels:
+      app: techstore-django
+  template:
+    metadata:
+      labels:
+        app: techstore-django
+    spec:
+      initContainers:
+        - name: migrate
+          image: pavinb/techstore:v1
+          command:
+            - sh
+            - -c
+            - python manage.py wait_for_db && python manage.py migrate --noinput && python manage.py seed_products && python manage.py ensure_superuser
+          env:
+            - { name: DB_HOST, value: techstore-mysql }
+            - { name: DB_PORT, value: "3306" }
+            - name: DB_NAME
+              valueFrom:
+                secretKeyRef: { name: techstore-secrets, key: MYSQL_DATABASE }
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef: { name: techstore-secrets, key: MYSQL_USER }
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: techstore-secrets, key: MYSQL_PASSWORD }
+            - name: DJANGO_SECRET_KEY
+              valueFrom:
+                secretKeyRef: { name: techstore-secrets, key: DJANGO_SECRET_KEY }
+            - name: DJANGO_SUPERUSER_USERNAME
+              valueFrom:
+                secretKeyRef: { name: techstore-secrets, key: DJANGO_SUPERUSER_USERNAME }
+            - name: DJANGO_SUPERUSER_EMAIL
+              valueFrom:
+                secretKeyRef: { name: techstore-secrets, key: DJANGO_SUPERUSER_EMAIL }
+            - name: DJANGO_SUPERUSER_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: techstore-secrets, key: DJANGO_SUPERUSER_PASSWORD }
+      containers:
+        - name: techstore
+          image: DOCKERHUB_USERNAME/techstore:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - { name: DJANGO_DEBUG, value: "False" }
+            - { name: DJANGO_ALLOWED_HOSTS, value: "*" }   
+            - { name: DB_HOST, value: techstore-mysql }     
+            - { name: DB_PORT, value: "3306" }
+            - name: DB_NAME
+              valueFrom:
+                secretKeyRef: { name: techstore-secrets, key: MYSQL_DATABASE }
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef: { name: techstore-secrets, key: MYSQL_USER }
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: techstore-secrets, key: MYSQL_PASSWORD }
+            - name: DJANGO_SECRET_KEY
+              valueFrom:
+                secretKeyRef: { name: techstore-secrets, key: DJANGO_SECRET_KEY }
+          readinessProbe:      
+            httpGet: { path: /readyz/, port: 8000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 6
+          livenessProbe:       
+            httpGet: { path: /healthz/, port: 8000 }
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests: { cpu: 100m, memory: 192Mi }
+            limits: { memory: 512Mi }

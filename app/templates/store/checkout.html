@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}Checkout | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-head"><div class="container"><h1>Checkout</h1></div></div>
+<div class="container page-body">
+  <div class="two-col">
+    <form class="panel" method="post" data-once>
+      {% csrf_token %}
+      <h2>Delivery details</h2>
+      {{ form.non_field_errors }}
+      {% for field in form %}{% include "store/partials/field.html" %}{% endfor %}
+      <p class="help">This is a demo store. Placing the order is simulated and no payment is taken.</p>
+      <button class="btn btn-primary btn-block" type="submit">Place order</button>
+    </form>
+    <aside class="panel">
+      <h3>Your items</h3>
+      {% for item in items %}
+        <div class="summary-line"><span>{{ item.quantity }} × {{ item.product.name }}</span><span>{{ CURRENCY }}{{ item.subtotal|money }}</span></div>
+      {% endfor %}
+      <div class="summary-line total"><span>Total</span><span>{{ CURRENCY }}{{ total|money }}</span></div>
+      <a class="btn btn-outline btn-block" style="margin-top:1rem" href="{% url 'cart' %}">Edit cart</a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Log in | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Welcome back</h1>
+    <p class="muted">Log in with your username or email.</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {{ form.non_field_errors }}
+      {% for field in form %}{% include "store/partials/field.html" %}{% endfor %}
+      <button class="btn btn-primary btn-block" type="submit">Log in</button>
+    </form>
+    <p style="margin:1.2rem 0 0" class="muted">New to {{ SITE_NAME }}? <a href="{% url 'register' %}">Create an account</a></p>
+  </div>
+</div>
+{% endblock %}

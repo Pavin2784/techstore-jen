@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}Your cart | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-head"><div class="container"><h1>Your cart</h1></div></div>
+<div class="container page-body">
+  {% if items %}
+  <div class="two-col">
+    <div class="panel">
+      {% for item in items %}
+      <div class="cart-row">
+        <a href="{{ item.product.get_absolute_url }}"><img src="{{ item.product.image_src }}" alt="{{ item.product.name }}"></a>
+        <div>
+          <h3 style="margin:0"><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h3>
+          <span class="muted">{{ CURRENCY }}{{ item.product.price|money }} each</span>
+          <div class="qty">
+            <form method="post" action="{% url 'update_cart' item.id %}">{% csrf_token %}<input type="hidden" name="action" value="decrease"><button type="submit" aria-label="Decrease quantity">−</button></form>
+            <span>{{ item.quantity }}</span>
+            <form method="post" action="{% url 'update_cart' item.id %}">{% csrf_token %}<input type="hidden" name="action" value="increase"><button type="submit" aria-label="Increase quantity" {% if item.quantity >= item.product.stock %}disabled{% endif %}>+</button></form>
+          </div>
+          {% if item.quantity > item.product.stock %}
+            <div class="warn">Only {{ item.product.stock }} in stock. Please lower the quantity.</div>
+          {% endif %}
+        </div>
+        <div class="row-end">
+          <span class="price">{{ CURRENCY }}{{ item.subtotal|money }}</span>
+          <form method="post" action="{% url 'update_cart' item.id %}">{% csrf_token %}<input type="hidden" name="action" value="remove"><button class="link-btn" type="submit">Remove</button></form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <aside class="panel">
+      <h3>Order summary</h3>
+      <div class="summary-line"><span>Subtotal</span><span>{{ CURRENCY }}{{ total|money }}</span></div>
+      <div class="summary-line"><span>Delivery</span><span>Free</span></div>
+      <div class="summary-line total"><span>Total</span><span>{{ CURRENCY }}{{ total|money }}</span></div>
+      {% if has_problem %}
+        <p class="warn">Fix the quantities above before checking out.</p>
+        <button class="btn btn-primary btn-block" disabled>Proceed to checkout</button>
+      {% else %}
+        <a class="btn btn-primary btn-block" style="margin-top:1rem" href="{% url 'checkout' %}">Proceed to checkout</a>
+      {% endif %}
+      <a class="btn btn-outline btn-block" style="margin-top:.6rem" href="{% url 'products' %}">Continue shopping</a>
+    </aside>
+  </div>
+  {% else %}
+  <div class="empty">
+    <h2>Your cart is empty</h2>
+    <p class="muted">Find something you like and add it to your cart.</p>
+    <a class="btn btn-primary" href="{% url 'products' %}">Browse products</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

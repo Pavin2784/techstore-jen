@@ -1,0 +1,21 @@
+# Secrets
+.env
+.env.*
+!.env.example
+k8s/secrets.yaml
+*.pem
+kubeconfig*
+
+# Python / Django
+__pycache__/
+*.pyc
+venv/
+.venv/
+env/
+*.sqlite3
+app/staticfiles/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

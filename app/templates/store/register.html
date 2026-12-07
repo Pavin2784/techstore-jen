@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Create account | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Create your account</h1>
+    <p class="muted">It takes a minute. Your password is stored securely hashed.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}{% include "store/partials/field.html" %}{% endfor %}
+      <button class="btn btn-primary btn-block" type="submit">Create account</button>
+    </form>
+    <p style="margin:1.2rem 0 0" class="muted">Already registered? <a href="{% url 'login' %}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}

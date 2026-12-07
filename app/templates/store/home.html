@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load static store_extras %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <h1>Upgrade your everyday tech.</h1>
+      <p class="lead">{{ SITE_TAGLINE }}. Laptops, phones, audio and wearables from brands you trust.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{% url 'products' %}">Shop now</a>
+        <a class="btn btn-ghost-light" href="#categories">Browse categories</a>
+      </div>
+    </div>
+    <img class="hero-art" src="{% static 'images/hero.svg' %}" alt="A laptop, smartphone and smartwatch">
+  </div>
+  <div class="perks">
+    <div class="perk"><strong>Free delivery</strong>On orders above {{ CURRENCY }}999</div>
+    <div class="perk"><strong>1-year warranty</strong>On every product</div>
+    <div class="perk"><strong>7-day returns</strong>If it is not right, send it back</div>
+    <div class="perk"><strong>Secure accounts</strong>Passwords are always hashed</div>
+  </div>
+</section>
+
+<section class="section" id="categories">
+  <div class="container">
+    <div class="section-head"><h2>Shop by category</h2><a href="{% url 'products' %}">View all products</a></div>
+    <div class="cat-grid">
+      {% for c in categories %}
+      <a class="cat-tile" href="{% url 'products' %}?category={{ c.slug }}">
+        <img src="{% static 'images/' %}{{ c.slug }}.svg" alt="" loading="lazy">
+        <div><strong>{{ c.name }}</strong><span>{{ c.product_count }} product{{ c.product_count|pluralize }}</span></div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="featured">
+  <div class="container">
+    <div class="section-head"><h2>Featured products</h2><a href="{% url 'products' %}">See everything</a></div>
+    {% if featured %}
+    <div class="grid">{% for product in featured %}{% include "store/partials/product_card.html" %}{% endfor %}</div>
+    {% else %}
+    <div class="empty"><h2>No featured products yet</h2><p class="muted">Mark products as featured in the admin dashboard.</p></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container promos">
+    <div class="promo promo-a">
+      <h3>Work from anywhere</h3>
+      <p>Ultralight laptops and fast chargers to keep you going all day.</p>
+      <a class="btn btn-light" href="{% url 'products' %}?category=laptops">Shop laptops</a>
+    </div>
+    <div class="promo promo-b">
+      <h3>Sound that moves you</h3>
+      <p>Noise cancelling headphones and earbuds for focus or fun.</p>
+      <a class="btn btn-light" href="{% url 'products' %}?category=headphones">Shop headphones</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="trending">
+  <div class="container">
+    <div class="section-head"><h2>Trending now</h2><a href="{% url 'products' %}?sort=price_asc">Lowest price first</a></div>
+    {% if trending %}
+    <div class="grid">{% for product in trending %}{% include "store/partials/product_card.html" %}{% endfor %}</div>
+    {% else %}
+    <div class="empty"><h2>Nothing trending yet</h2><p class="muted">Mark products as trending in the admin dashboard.</p></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="container about-grid">
+    <div>
+      <h2>About {{ SITE_NAME }}</h2>
+      <p>{{ SITE_NAME }} is a small online store for people who like good technology. We keep the catalogue focused, the prices clear and the checkout simple.</p>
+      <ul class="checks">
+        <li>Carefully chosen laptops, phones, audio and wearables</li>
+        <li>Stock levels you can trust: what you see is what we have</li>
+        <li>Order history and status in your own dashboard</li>
+      </ul>
+    </div>
+    <img src="{% static 'images/accessories.svg' %}" alt="A mechanical keyboard" style="border-radius:24px" loading="lazy">
+  </div>
+</section>
+
+<section class="section section-alt" id="contact">
+  <div class="container">
+    <div class="contact-card">
+      <h3>Contact us</h3>
+      <dl>
+        <div><dt>Email</dt><dd>support@techstore.example</dd></div>
+        <div><dt>Phone</dt><dd>+91 90000 00000 (Mon to Sat, 9am to 6pm)</dd></div>
+        <div><dt>Address</dt><dd>123 Tech Park, Chennai, Tamil Nadu, India</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+{% endblock %}

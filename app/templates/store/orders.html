@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}My orders | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-head"><div class="container"><h1>My orders</h1></div></div>
+<div class="container page-body">
+  {% if orders %}
+  <div class="panel table-wrap"><table>
+    <thead><tr><th>Order ID</th><th>Date</th><th>Items</th><th>Status</th><th>Total</th></tr></thead>
+    <tbody>
+    {% for order in orders %}
+      <tr>
+        <td><a href="{% url 'order_detail' order.order_id %}">{{ order.order_id }}</a></td>
+        <td>{{ order.created_at|date:"d M Y, H:i" }}</td>
+        <td>{{ order.items.all|length }}</td>
+        <td><span class="status status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+        <td>{{ CURRENCY }}{{ order.total|money }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  <div class="empty"><h2>No orders yet</h2><p class="muted">When you place an order it will show up here.</p><a class="btn btn-primary" href="{% url 'products' %}">Browse products</a></div>
+  {% endif %}
+</div>
+{% endblock %}

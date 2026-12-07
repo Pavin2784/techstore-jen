@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}Order {{ order.order_id }} | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container page-body">
+  {% if confirmed %}
+  <div class="confirm">
+    <h1>Thank you, your order is placed!</h1>
+    <p style="margin:0">Your order ID is <strong>{{ order.order_id }}</strong>. Keep it for your records.</p>
+  </div>
+  {% else %}
+  <h1>Order {{ order.order_id }}</h1>
+  {% endif %}
+  <div class="two-col">
+    <div class="panel">
+      <h2>Items</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr></thead>
+        <tbody>
+        {% for item in order.items.all %}
+          <tr><td>{{ item.product_name }}</td><td>{{ CURRENCY }}{{ item.price|money }}</td><td>{{ item.quantity }}</td><td>{{ CURRENCY }}{{ item.subtotal|money }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      <div class="summary-line total"><span>Total</span><span>{{ CURRENCY }}{{ order.total|money }}</span></div>
+    </div>
+    <aside class="panel profile">
+      <h3>Order details</h3>
+      <dl>
+        <dt>Status</dt><dd><span class="status status-{{ order.status }}">{{ order.get_status_display }}</span></dd>
+        <dt>Placed</dt><dd>{{ order.created_at|date:"d M Y, H:i" }}</dd>
+        <dt>Name</dt><dd>{{ order.full_name }}</dd>
+        <dt>Phone</dt><dd>{{ order.phone }}</dd>
+        <dt>Address</dt><dd>{{ order.address }}, {{ order.city }} {{ order.postal_code }}</dd>
+      </dl>
+      <div style="margin-top:1.2rem;display:grid;gap:.6rem">
+        <a class="btn btn-outline" href="{% url 'orders' %}">All orders</a>
+        <a class="btn btn-primary" href="{% url 'products' %}">Continue shopping</a>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

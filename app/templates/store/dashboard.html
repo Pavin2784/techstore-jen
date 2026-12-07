@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}My dashboard | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="page-head"><div class="container"><h1>Hello, {{ user.first_name|default:user.username }}</h1></div></div>
+<div class="container page-body">
+  <div class="stats">
+    <div class="stat"><strong>{{ order_count }}</strong><span>Total orders</span></div>
+    <div class="stat"><strong>{{ cart_items|length }}</strong><span>Items in cart</span></div>
+    <div class="stat"><strong>{{ CURRENCY }}{{ cart_total|money }}</strong><span>Cart value</span></div>
+  </div>
+  <div class="two-col">
+    <div class="panel">
+      <div class="section-head" style="margin-bottom:.5rem"><h2 style="font-size:1.3rem">Recent orders</h2><a href="{% url 'orders' %}">All orders</a></div>
+      {% if recent_orders %}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Order</th><th>Date</th><th>Status</th><th>Total</th></tr></thead>
+        <tbody>
+        {% for order in recent_orders %}
+          <tr>
+            <td><a href="{% url 'order_detail' order.order_id %}">{{ order.order_id }}</a></td>
+            <td>{{ order.created_at|date:"d M Y" }}</td>
+            <td><span class="status status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+            <td>{{ CURRENCY }}{{ order.total|money }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}
+      <p class="muted">You have not placed any orders yet.</p>
+      <a class="btn btn-primary btn-sm" href="{% url 'products' %}">Start shopping</a>
+      {% endif %}
+    </div>
+    <div>
+      <div class="panel profile" style="margin-bottom:1.4rem">
+        <h3>Your profile</h3>
+        <dl>
+          <dt>Name</dt><dd>{{ user.get_full_name|default:"-" }}</dd>
+          <dt>Username</dt><dd>{{ user.username }}</dd>
+          <dt>Email</dt><dd>{{ user.email|default:"-" }}</dd>
+          <dt>Joined</dt><dd>{{ user.date_joined|date:"d M Y" }}</dd>
+        </dl>
+      </div>
+      <div class="panel">
+        <h3>Cart summary</h3>
+        {% for item in cart_items %}
+          <div class="summary-line"><span>{{ item.quantity }} × {{ item.product.name }}</span><span>{{ CURRENCY }}{{ item.subtotal|money }}</span></div>
+        {% empty %}
+          <p class="muted">Your cart is empty.</p>
+        {% endfor %}
+        {% if cart_items %}
+          <div class="summary-line total"><span>Total</span><span>{{ CURRENCY }}{{ cart_total|money }}</span></div>
+          <a class="btn btn-primary btn-block" style="margin-top:1rem" href="{% url 'cart' %}">View cart</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

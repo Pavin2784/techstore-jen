@@ -1,0 +1,89 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ SITE_NAME }} | {{ SITE_TAGLINE }}{% endblock %}</title>
+  <meta name="description" content="{{ SITE_NAME }}: laptops, smartphones, headphones, smartwatches and accessories.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script src="{% static 'js/main.js' %}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="container nav" aria-label="Main">
+      <a class="logo" href="{% url 'home' %}"><span class="logo-mark" aria-hidden="true">⚡</span>{{ SITE_NAME }}</a>
+      <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      <ul class="nav-links">
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><a href="{% url 'products' %}">Products</a></li>
+        <li class="has-menu">
+          <a href="{% url 'home' %}#categories">Categories</a>
+          <ul class="menu">
+            {% for c in nav_categories %}<li><a href="{% url 'products' %}?category={{ c.slug }}">{{ c.name }}</a></li>{% endfor %}
+          </ul>
+        </li>
+        <li><a href="{% url 'home' %}#about">About Us</a></li>
+        <li><a href="{% url 'home' %}#contact">Contact</a></li>
+        {% if user.is_authenticated %}
+          <li><a href="{% url 'dashboard' %}">{{ user.first_name|default:user.username }}</a></li>
+          <li>
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link" type="submit">Logout</button></form>
+          </li>
+        {% else %}
+          <li><a href="{% url 'login' %}">Login</a></li>
+          <li><a href="{% url 'register' %}">Register</a></li>
+        {% endif %}
+        <li><a class="cart-link" href="{% url 'cart' %}" aria-label="Shopping cart, {{ cart_count }} items">🛒 Cart <span class="cart-count">{{ cart_count }}</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  {% if messages %}
+  <div class="messages" role="status">
+    {% for message in messages %}
+      <div class="message {{ message.tags }}"><span>{{ message }}</span><button type="button" aria-label="Dismiss">×</button></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="logo" href="{% url 'home' %}"><span class="logo-mark" aria-hidden="true">⚡</span>{{ SITE_NAME }}</a>
+          <p style="margin-top:1rem;max-width:22rem">{{ SITE_TAGLINE }}. Genuine products, fair prices and quick delivery.</p>
+        </div>
+        <div>
+          <h4>Shop</h4>
+          <ul>{% for c in nav_categories %}<li><a href="{% url 'products' %}?category={{ c.slug }}">{{ c.name }}</a></li>{% endfor %}</ul>
+        </div>
+        <div>
+          <h4>Account</h4>
+          <ul>
+            <li><a href="{% url 'dashboard' %}">My dashboard</a></li>
+            <li><a href="{% url 'orders' %}">My orders</a></li>
+            <li><a href="{% url 'cart' %}">Cart</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <ul>
+            <li>support@techstore.example</li>
+            <li>+91 90000 00000</li>
+            <li>123 Tech Park, Chennai, Tamil Nadu</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; {% now "Y" %} {{ SITE_NAME }}. A DevOps demonstration project.</span>
+        <span>Checkout is simulated. No real payments are taken.</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
