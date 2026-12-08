@@ -175,4 +175,98 @@ pipeline {
                     echo "Waiting for Django deployment..."
 
                     kubectl rollout status deployment/$K8S_DEPLOYMENT \
-                        -n "$K8
+                        -n "$K8S_NAMESPACE" \
+                        --timeout=300s
+
+                    echo "Checking Kubernetes pods..."
+
+                    kubectl get pods \
+                        -n "$K8S_NAMESPACE" \
+                        -o wide
+
+                    echo "Checking Kubernetes services..."
+
+                    kubectl get services \
+                        -n "$K8S_NAMESPACE"
+
+                    echo "Checking deployment image..."
+
+                    kubectl get deployment "$K8S_DEPLOYMENT" \
+                        -n "$K8S_NAMESPACE" \
+                        -o jsonpath='{.spec.template.spec.initContainers[?(@.name=="migrate")].image}{"\\n"}{.spec.template.spec.containers[?(@.name=="techstore")].image}{"\\n"}'
+                '''
+            }
+        }
+    }
+
+    post {
+
+        success {
+            echo '===================================='
+            echo 'TECHSTORE DEPLOYMENT SUCCESSFUL!'
+            echo '===================================='
+
+            echo "Docker Image: ${DOCKERHUB_USERNAME}/${IMAGE_REPO}:${IMAGE_TAG}"
+            echo "Namespace: ${K8S_NAMESPACE}"
+            echo 'Application deployment completed.'
+        }
+
+        failure {
+            echo '===================================='
+            echo 'TECHSTORE DEPLOYMENT FAILED!'
+            echo '===================================='
+
+            script {
+                if (env.DEPLOY_STARTED == 'true') {
+
+                    sh '''
+                        echo "Checking Kubernetes resources..."
+
+                        kubectl get all -n "$K8S_NAMESPACE" || true
+
+                        echo "Checking PVC..."
+
+                        kubectl get pvc -n "$K8S_NAMESPACE" || true
+
+                        echo "Checking deployment details..."
+
+                        kubectl describe deployment/$K8S_DEPLOYMENT \
+                            -n "$K8S_NAMESPACE" || true
+
+                        echo "Checking Django migration logs..."
+
+                        kubectl logs deployment/$K8S_DEPLOYMENT \
+                            -n "$K8S_NAMESPACE" \
+                            -c migrate \
+                            --tail=80 || true
+
+                        echo "Checking Django container logs..."
+
+                        kubectl logs deployment/$K8S_DEPLOYMENT \
+                            -n "$K8S_NAMESPACE" \
+                            -c "$K8S_CONTAINER" \
+                            --tail=50 || true
+
+                        echo "Checking recent events..."
+
+                        kubectl get events \
+                            -n "$K8S_NAMESPACE" \
+                            --sort-by='.lastTimestamp' || true
+                    '''
+                } else {
+                    echo 'Pipeline failed before Kubernetes deployment.'
+                }
+            }
+        }
+
+        always {
+            echo '===================================='
+            echo 'PIPELINE EXECUTION COMPLETED'
+            echo '===================================='
+        }
+
+        cleanup {
+            sh 'docker image prune -f || true'
+        }
+    }
+}
