@@ -101,8 +101,6 @@ pipeline {
                 sh '''
                     set -e
 
-                    IMAGE="$DOCKERHUB_USERNAME/$IMAGE_REPO:$IMAGE_TAG"
-
                     echo "Checking Kubernetes connection..."
 
                     kubectl cluster-info
@@ -141,28 +139,42 @@ pipeline {
                     kubectl apply -f k8s/services.yaml \
                         -n "$K8S_NAMESPACE"
 
-                    echo "Applying Ingress..."
-
-                    kubectl apply -f k8s/ingress.yaml \
-                        -n "$K8S_NAMESPACE"
-
-                    echo "Waiting for MySQL..."
+                    echo "Waiting for MySQL deployment..."
 
                     kubectl rollout status deployment/techstore-mysql \
                         -n "$K8S_NAMESPACE" \
                         --timeout=300s
-
-                    echo "Updating Django deployment image..."
-
-                    sed -i "s|image: pavinb/techstore:latest|image: $IMAGE|g" \
-                        k8s/django-deployment.yaml
 
                     echo "Applying Django Deployment..."
 
                     kubectl apply -f k8s/django-deployment.yaml \
                         -n "$K8S_NAMESPACE"
 
+                    echo "Applying Ingress..."
+
+                    kubectl apply -f k8s/ingress.yaml \
+                        -n "$K8S_NAMESPACE"
+
                     echo "Kubernetes resources applied successfully."
+                '''
+            }
+        }
+
+        stage('Update Image') {
+            steps {
+                sh '''
+                    set -e
+
+                    IMAGE="$DOCKERHUB_USERNAME/$IMAGE_REPO:$IMAGE_TAG"
+
+                    echo "Updating Django image: $IMAGE"
+
+                    kubectl set image deployment/$K8S_DEPLOYMENT \
+                        $K8S_CONTAINER="$IMAGE" \
+                        $K8S_INIT_CONTAINER="$IMAGE" \
+                        -n "$K8S_NAMESPACE"
+
+                    echo "Django and migration images updated."
                 '''
             }
         }
@@ -189,11 +201,12 @@ pipeline {
                     kubectl get services \
                         -n "$K8S_NAMESPACE"
 
-                    echo "Checking deployment image..."
+                    echo "Checking Ingress..."
 
-                    kubectl get deployment "$K8S_DEPLOYMENT" \
-                        -n "$K8S_NAMESPACE" \
-                        -o jsonpath='{.spec.template.spec.initContainers[?(@.name=="migrate")].image}{"\\n"}{.spec.template.spec.containers[?(@.name=="techstore")].image}{"\\n"}'
+                    kubectl get ingress \
+                        -n "$K8S_NAMESPACE"
+
+                    echo "Deployment completed successfully."
                 '''
             }
         }
@@ -233,18 +246,11 @@ pipeline {
                         kubectl describe deployment/$K8S_DEPLOYMENT \
                             -n "$K8S_NAMESPACE" || true
 
-                        echo "Checking Django migration logs..."
+                        echo "Checking Django pod logs..."
 
                         kubectl logs deployment/$K8S_DEPLOYMENT \
                             -n "$K8S_NAMESPACE" \
-                            -c migrate \
-                            --tail=80 || true
-
-                        echo "Checking Django container logs..."
-
-                        kubectl logs deployment/$K8S_DEPLOYMENT \
-                            -n "$K8S_NAMESPACE" \
-                            -c "$K8S_CONTAINER" \
+                            --all-containers=true \
                             --tail=50 || true
 
                         echo "Checking recent events..."
