@@ -22,7 +22,7 @@ spec:
     spec:
       initContainers:
         - name: migrate
-          image: pavinb/techstore:latest
+          image: pavinb/techstore:v1
           command:
             - sh
             - -c
@@ -53,7 +53,7 @@ spec:
                 secretKeyRef: { name: techstore-secrets, key: DJANGO_SUPERUSER_PASSWORD }
       containers:
         - name: techstore
-          image: DOCKERHUB_USERNAME/techstore:latest
+          image: DOCKERHUB_USERNAME/techstore:v1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
